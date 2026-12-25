@@ -13,7 +13,7 @@ import shutil
 import re
 import string
 from common     import *
-from vas_qsub   import QueueConfig, qsub_command
+from vas_qsub   import QueueConfig, add_hangang_options, hangang_queue_from_args, qsub_command
 from libcluster import detect_cluster
 from libvas     import *
 from libposcar  import get_poscar, get_dnames4pos, pos2dirname
@@ -121,7 +121,7 @@ def make_vasp_dir(job, subjob, poscars, apotcar, job_options, kpoints, incar, in
         atoms = job_options.get('atoms')
 
     ### 0. obtain default vasp repository
-    ini_dvasp = get_vasp_repository()
+    ini_dvasp = get_vasp_repository(cluster)
     pwd = os.getcwd()
     #if not os.path.isfile(poscars[0]):
     #    print(f"can't find POSCAR")
@@ -404,13 +404,14 @@ def main():
 
     ### VASP executable
     g_vasp  = parser.add_argument_group(title='VASP executable')
-    g_vasp.add_argument('-e', '--executable', choices=['gamma','g','xyrelax'], help='vasp execuatable: gamma, xy-relax')
+    g_vasp.add_argument('-e', '--executable', choices=['gamma','g','xyrelax','std','gam','ncl'], help='VASP executable variant')
     ### PBS arguments
     qsub = parser.add_argument_group(title='QUEUE')
     qsub.add_argument('-x', '--xpartition', type=int, help="partition in platinum")
     qsub.add_argument('-N', '--nnode', type=int, help="number of nodes, can be used to calculate total nproc")
-    qsub.add_argument('-np', '--nproc', type=int, help="number of nproc, total for pt, per node for kisti ")
+    qsub.add_argument('-np', '--nproc', type=int, help="MPI ranks, total for Pt and per node for Nurion/Hangang")
     qsub.add_argument('-o', '--option', choices=['opt','mem','long','ml'], help="error,exe; 'opt':converge, 'mem': lack, 'longnnn':long queue, 'ml':ML")
+    add_hangang_options(qsub)
     parser.add_argument('-u', '--usage', action='store_true', help='print job-dependent argument usage')
     args = parser.parse_args()
 
@@ -463,6 +464,8 @@ being passed to make_vasp_dir().""")
         if not args.xpartition or not args.nnode:
             parser.error("Need -x/--xpartition and -N/--nnode on pt cluster")
         queue = QueueConfig(args.xpartition, args.nnode, args.nproc)
+    elif cluster == "hangang":
+        queue = hangang_queue_from_args(args, images=job_options.get('nimages', 1))
     elif cluster == "kisti" and args.job == 'neb':
         # VASP divides MPI ranks over IMAGES (the intermediate images).  On
         # KISTI, interpret -N as nodes per image and override the PBS resource

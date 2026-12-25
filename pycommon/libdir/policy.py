@@ -4,6 +4,10 @@
 
 from common import *
 
+def select_siesta_files(path, config):
+    from libsiesta import select_siesta_files as select
+    return select(path, config)
+
 def select_pbs_files(path, config):
     matches=['\.e\d', '\.o\d', '\.pe\d', '\.po\d', 'PI', 'pbs']  #'^\d'
     f_list = get_files_match(matches, path, Lshow=config.show_match)
@@ -30,6 +34,7 @@ def select_amp_files(path, config):
     return f_list
 
 POLICIES = {
+    'siesta': select_siesta_files,
     'pbs': select_pbs_files,
     'slurm': select_slurm_files,
     'vasp': select_vasp_files,

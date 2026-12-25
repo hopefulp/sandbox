@@ -71,7 +71,7 @@ make.vas_make_ini   ="==================== VASP INI START ======================
                     \n\te.g. (fake job for kisti)\
                     \n\t    vas_make_ini.py -j fake -sj opt -d dname -nd ndirs\
                     \n\te.g. (NEB)\
-                    \n\t    qsub -N HfSe2mO2sglnebafix -l select=32:ncpus=40:mpiprocs=40:ompthreads=1 $SB/pypbs/pbs_vasp_kisti_skl.sh\
+                    \n\t    qsub -N HfSe2mO2sglnebafix -l select=32:ncpus=40:mpiprocs=40:ompthreads=1 $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh\
                     \n\t    kpy vas_make_ini.py -s POSCAR.HfSe2mO2tplini -j neb -i INCAR.nebmag -al -ja POSCAR.HfSe2mO2tplfin\
                     \n\t===== D2D w. NEB  ===================\
                     "
@@ -387,7 +387,7 @@ neb.neb_recal =   "=== Recalculate NEB ===============================\
                         \n\t\t    Run this only after the previous VASP job has stopped.\
                         \n\t\t    Submit the root NEB directory again after updating the structures.\
                         \n\t\t:: Usage\
-                        \n\t\t    qsub -N neb_dir -l select=20:ncpus=40:mpiprocs=40:ompthreads=1 $SB/pypbs/pbs_vasp_kisti_skl.sh\
+                        \n\t\t    qsub -N neb_dir -l select=20:ncpus=40:mpiprocs=40:ompthreads=1 $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh\
                         "
 
 charge.chgdiff      =   "=== Charge calculation ===============================\

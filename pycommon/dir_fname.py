@@ -4,11 +4,11 @@ import argparse
 import re
 import os
 import sys
-from common import *
+import shlex
+from common import get_files_patterns, yes_or_no
 
 def make_newfname(fname, pattern, dic_writing):
     ### ap for append; rp for replace
-    print(f"{fname} {pattern} {dic_writing}")
     style = dic_writing['style']
     if dic_writing['word']:
         ch_word = dic_writing['word']
@@ -27,41 +27,46 @@ def make_newfname(fname, pattern, dic_writing):
     return new_fname
 
 
-def ch_fname_recursive(dir1, job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions,ex_opt, dir_out, Lparents,Lrecur, run):
+def ch_fname_recursive(dir1, job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions,ex_opt, dir_out, Lparents,Lrecur, run, only_dir=False):
     print(f"{dir1}")
     if not dir1:
         pwd = os.getcwd()
         dir1 = pwd
     print(f"####.... enter {dir1} directory")
     os.chdir(dir1)
-    ch_fname(job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions,ex_opt, dir_out, Lparents,Lrecur, run)
+    ch_fname(job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions,ex_opt, dir_out, Lparents,Lrecur, run, only_dir)
 
     p_files = os.listdir('.')
     for f in p_files:
         ### without check not link-directory, this makes error
         if os.path.isdir(f) and not os.path.islink(f):
-            ch_fname_recursive(f, job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions,ex_opt, dir_out, Lparents,Lrecur, run)
+            ch_fname_recursive(f, job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions,ex_opt, dir_out, Lparents,Lrecur, run, only_dir)
     os.chdir('..')
     print(f"####....... exit {dir1} directory")
     return 0
 
 
-def ch_fname(job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions, ex_opt, dir_out, Lparents,Lrecur, Lrun):
+def ch_fname(job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions, ex_opt, dir_out, Lparents,Lrecur, Lrun, only_dir=False):
     pwd = os.getcwd()
 
-    # pattern should have 1 element
-    print(pattern)
-    ### pattern f: specify filename
-    if m_tag != 'f':
-        l_file = get_files_patterns(m_tag, pattern, pwd, Ldir=L_dir, Linverse=Linverse, Lparents = Lparents)
-    else:
+    if only_dir:
+        with os.scandir(pwd) as entries:
+            dirs = [entry.name for entry in entries if entry.is_dir(follow_symlinks=False)]
+        matches = {
+            'p': re.match,
+            's': lambda patt, name: name.endswith(patt),
+            'm': re.search,
+            'f': lambda patt, name: name == patt.rstrip('/'),
+        }[m_tag]
+        l_file = sorted(name for name in dirs
+                        if any(matches(patt, name) for patt in pattern) != Linverse)
+    elif m_tag == 'f':
         l_file = pattern
-    print(f"{l_file} in 1st selection: {len(l_file)} files" )
-    #sys.exit(1)
-    n=0
+    else:
+        l_file = get_files_patterns(m_tag, pattern, pwd, Ldir=L_dir,
+                                    Linverse=Linverse, Lparents=Lparents)
     if exceptions:
         ### using whole word or matching word
-        print(f"there is exceptions {exceptions} with exopt {ex_opt}")
         if ex_opt == 'm':
             for fex in exceptions:
                 ### exclude by matching
@@ -72,55 +77,51 @@ def ch_fname(job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions, ex_o
         else:
             for fex in exceptions:
                 l_file = [ x for x in l_file if fex not in x ]
-    print(f"{l_file} in 2nd selection: {len(l_file)} files" )
-                        
-    # run job for the file list
-    #print("\n".join(l_file))
-    print(len(l_file), " files are selected")
-    commands=[]
     if job == "ls":
-        if l_file:
-            print(("\n".join(l_file)))
+        for name in l_file:
+            print(name)
+        return 0
+    if not l_file:
+        print("No matching directories" if only_dir else "No matches")
+        return 0
+
+    commands = []
+    renames = []
     ### mv is move to dir
-    elif job == "mv" :
+    if job == "mv" :
         ### secure dir_out directory exists not to delete files
         if not os.path.isdir(dir_out):
-            comm = "mkdir " + dir_out
+            comm = shlex.join(["mkdir", "--", dir_out])
             os.system(comm)
         for f in l_file:
-            comm = f'{job} {f} {dir_out}'
+            comm = shlex.join([job, '--', f, dir_out])
             #print(comm)
             if not os.path.exists(f'{dir_out}/{f}'):
                 commands.append(comm)
             else:
                 print(f"there exists target file {dir_out}/{f}")
 
-    elif job == 'rename' or job == 'cp':
-        if job == 'rename':
-            job = 'mv'
+    elif job in ('rename', 'cp'):
+        targets = set()
         for fname in l_file:
-            ### 
-            new_name = make_newfname(fname, pattern[0], dic_writing)
-            #new_name = fname.replace(patt, new_patt)
-            ### rename file with extension
-            '''
-            if re.search('\.', fname):
-                f_name = re.split('\.', fname)
-                #print f_name
-                new_file=f_name[0]+new_name+'.'+f_name[1]
+            if only_dir and not Linverse and m_tag == 'p' and dic_writing['style'] == 'rp':
+                # Replace just the leading match, even if the prefix occurs again.
+                match = next(m for patt in pattern if (m := re.match(patt, fname)))
+                new_name = (dic_writing['word'] or '') + fname[match.end():]
             else:
-                new_file=fname+new_name
-            '''
-            if os.path.isfile(new_name):
-                print(f"{new_name} will be overwritten. Stop!")
-                sys.exit(1)
-            comm  = f"{job}  " + fname + " " + new_name
-            commands.append(comm)
+                new_name = make_newfname(fname, pattern[0], dic_writing)
+            if not new_name or os.path.lexists(new_name) or new_name in targets:
+                sys.exit(f"Invalid or occupied target {new_name!r}. Stop!")
+            targets.add(new_name)
+            if job == 'rename':
+                renames.append((fname, new_name))
+            else:
+                commands.append(shlex.join(['cp', '--', fname, new_name]))
     else:
         ### rewrite mode
         for f in l_file:
             if job == 'rm':
-                com = job + " " + f
+                com = shlex.join([job, '--', f])
             elif job == 'cp':
                 for d in dir_out:
                     com = 'cp %s %s' % (f, d)
@@ -132,12 +133,15 @@ def ch_fname(job, m_tag, pattern, Linverse, dic_writing, L_dir, exceptions, ex_o
 
                 
     
-    #if(job == 'rm' or job == 'mvdir' or job == 'rename') and run == False:
-    #    print "use '-r' for run"
+    for src, dst in renames:
+        print(shlex.join(['mv', '--', src, dst]))
     for com in commands:
         print(com)
-    q = "will you run? "
-    if Lrun or yes_or_no(q):
+    if Lrun or yes_or_no("will you run? "):
+        for src, dst in renames:
+            if os.path.lexists(dst):
+                sys.exit(f"Target {dst!r} already exists. Stop!")
+            os.rename(src, dst)
         for com in commands:
             os.system(com)
     return 0              
@@ -160,7 +164,10 @@ def main():
     grewrite.add_argument( '-ro', '--rewrite_option', help='which word to be replaced: use period or not')
     #change.add_argument('-a', '--append', help="add suffix by -a to the original filename without extension")
     #change.add_argument('-mo', '--mode', default='755', choices=['755','644'], help="input chmod")
-    parser.add_argument( '-id', '--include_dir', action='store_true', help='include dirname to filename')
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument('-id', '--include_dir', action='store_true', help='select files and directories')
+    scope.add_argument('-od', '--only_dir', '--only-dir', action='store_true',
+                       help='select directories only, excluding symlinks (e.g. ls -p R --only_dir)')
     parser.add_argument( '-ip', '--include_parents', action='store_true', help='include dirname to filename')
     parser.add_argument( '-e', '--excluded', nargs='*', help='filename to be excluded')
     parser.add_argument( '-eo', '--excluded_opt', help='default==m, excluded fname option: matching or fullname')
@@ -180,23 +187,27 @@ def main():
         matching=args.match
         m_tag = 'm'
     ### specify filename
-    elif args.match_type:
+    elif args.match_string:
         matching = args.match_string
         m_tag = args.match_type
-    elif args.infile:
+    elif args.infiles and args.only_dir:
         matching=args.infiles
         m_tag = 'f'
+    elif args.only_dir and args.job == 'ls':
+        matching = ['']
+        m_tag = 'p'
     else:
-        print("matching should be given")
-        return 1
+        parser.error("give a pattern with -p, -s, -m or -ms")
+    if args.job == 'rename' and args.rewrite_style == 'ap' and not args.rewrite_word:
+        parser.error("append requires -rw WORD")
 
     dic_rewrite = {'style': args.rewrite_style, 'word':args.rewrite_word, 'opt': args.rewrite_option}
 
     pwd = os.getcwd()
     if args.recursive:
-        ch_fname_recursive(pwd, args.job, m_tag, matching, args.inverse, dic_rewrite, args.include_dir, args.excluded, args.excluded_opt, args.directory,args.include_parents,args.recursive, args.run)
+        ch_fname_recursive(pwd, args.job, m_tag, matching, args.inverse, dic_rewrite, args.include_dir, args.excluded, args.excluded_opt, args.directory,args.include_parents,args.recursive, args.run, args.only_dir)
     else:
-        ch_fname(args.job, m_tag, matching, args.inverse, dic_rewrite, args.include_dir, args.excluded, args.excluded_opt, args.directory,args.include_parents,args.recursive, args.run)
+        ch_fname(args.job, m_tag, matching, args.inverse, dic_rewrite, args.include_dir, args.excluded, args.excluded_opt, args.directory,args.include_parents,args.recursive, args.run, args.only_dir)
 
 if __name__ == "__main__":
     main()

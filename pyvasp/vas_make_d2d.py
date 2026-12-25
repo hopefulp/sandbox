@@ -10,10 +10,11 @@ import shutil
 import re
 from common import *
 from libposcar import get_poscar
-from vas_qsub import QueueConfig, qsub_command
+from vas_qsub import QueueConfig, add_hangang_options, hangang_queue_from_args, qsub_command
 from libcluster import detect_cluster
 from libvas  import *
 from incar_change import change_incar_byjob
+from libincar import modify_incar_bykv
 
 ### vasp input order
 ### inputs = [args.poscar, args.kpoints, args.potcar, args.incar]
@@ -34,26 +35,19 @@ def make_vas_d2d(odir, ndir, job, inputs, files, queue, option=None, vasp_exe=No
     #get_poscar(poscar, job='new', sub=1)    #1 for CONTCAR
 
     vinputs = []
-    opos = f"{odir}/POSCAR"
-    
-    for i, inp in enumerate(inputs):
+    for i, inp in enumerate(inputs[:len(vin_order)]):
         vin_old = f"{odir}/{vin_order[i]}"
-        ### Use input
         if inp:
             vin = inp
-        elif i == 0 and job == 'cont':    # for POSCAR
-            if job == 'cont':
-                vin = f"{odir}/CONTCAR"
-                if os.path.isfile(vin):
-                    print(f"{vin} for {vin_order[i]}")
-        ### Use old directory
+        elif i == 0 and job == 'cont':
+            vin = f"{odir}/CONTCAR"
+            if not os.path.isfile(vin):
+                raise FileNotFoundError(vin)
         elif os.path.isfile(vin_old):
-                vin = vin_old 
-                print(f"{vin} for {vin_order[i]}")
+            vin = vin_old
         else:
             vin = None
             print(f"there is no {vin_order[i]}")
-            
         vinputs.append(vin)
 
     ### Make ndir
@@ -84,33 +78,32 @@ def make_vas_d2d(odir, ndir, job, inputs, files, queue, option=None, vasp_exe=No
             os.system(s)
             print(f"{odir}/{f} was copied to {ndir}")
     ### copy subdirectiry with only POSCAR
-    if 'neb' in job:
+    if job and 'neb' in job:
         subfiles = os.listdir(odir)
         #print(f"old dir: {subfiles}")
         ### f dirname: 00 01 02 ...
         for f in subfiles:
-            if os.path.isdir(f"{odir}/{f}"):
-                os.system(f"mkdir {ndir}/{f}")
-                if 'cont' in job:
-                    pos = f"{odir}/{f}/CONTCAR"
-                    if os.path.exists(pos):
-                    ### Do not use WAVECAR, CHGCAR
-                        #os.chdir(f"{ndir}/{f}")
-                        ### WAVECAR is linked -> change INCAR
-                        #os.system(f"ln -s ../../{odir}/{f}/WAVECAR .")
-                        #os.chdir(f"{pwd}")
-                        pass
-                    else:
-                        pos = f"{odir}/{f}/POSCAR"
-                    os.system(f"cp {pos} {ndir}/{f}/POSCAR")
+            if f.isdecimal() and os.path.isdir(f"{odir}/{f}"):
+                os.makedirs(f"{ndir}/{f}", exist_ok=True)
+                contcar = f"{odir}/{f}/CONTCAR"
+                if 'cont' in job and os.path.isfile(contcar) and os.path.getsize(contcar):
+                    pos = contcar
+                else:
+                    pos = f"{odir}/{f}/POSCAR"
+                shutil.copyfile(pos, f"{ndir}/{f}/POSCAR")
             ### copy ini and fin POSCAR in neb directory
             elif re.search('POSCAR', f):
                 os.system(f"cp {odir}/{f} {ndir}")
         os.chdir(ndir)
         change_incar_byjob('INCAR', 'cont', outf='INCAR')
         os.chdir(pwd)
-    ### run?
 
+    if len(inputs) > len(vin_order) and inputs[len(vin_order)]:
+        incar_path = os.path.join(ndir, 'INCAR')
+        updated = modify_incar_bykv(incar_path, inputs[len(vin_order)], outf=incar_path + '.updated')
+        os.replace(updated, incar_path)
+
+    ### run?
     #run_vasp(ndir, xpart, nnode, np, option)
     s = qsub_command(ndir, queue=queue, option=option, vasp_exe=vasp_exe, lkisti=lkisti, Lrun=Lrun, cluster=cluster)
     return 0        
@@ -130,12 +123,15 @@ def main():
     qsub = parser.add_argument_group(title='qsub')
     qsub.add_argument('-x', '--partition',  type=int, help='partition number in qsub')
     qsub.add_argument('-N', '--nnode',      type=int, help='number of nodes in qsub')
-    qsub.add_argument('-np', '--nproc',     type=int, help='nprocess in qsub')
+    qsub.add_argument('-np', '--nproc',     type=int, help='MPI ranks, total for Pt and per node for Hangang')
     #qsub.add_argument('-m', '--hmem', action='store_true', help='in case large supercell, use half of memory')
     qsub.add_argument('-o', '--option', choices=['long', 'mem'], help='option for qsub command line input')
+    add_hangang_options(qsub)
     parser.add_argument('-u', '--usage',   action='store_true', help='print usage')
 
     args = parser.parse_args()
+    if args.incar_option and len(args.incar_option) % 2:
+        parser.error("-io expects INCAR key/value pairs")
     inputs = [args.poscar, args.kpoints, args.potcar, args.incar, args.incar_option]
 
     cluster = detect_cluster()
@@ -144,6 +140,8 @@ def main():
         if not args.partition or not args.nnode:
             parser.error("Need -x/--partition and -N/--nnode on pt cluster")
         queue = QueueConfig(args.partition, args.nnode, args.nproc)
+    elif cluster == "hangang":
+        queue = hangang_queue_from_args(args)
 
     if args.usage:
         print(f"neb::\

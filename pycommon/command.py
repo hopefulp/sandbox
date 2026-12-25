@@ -3,6 +3,7 @@
 import argparse
 import os
 import re
+from shlex import quote
 from common import dir_files, MyClass
 from libstr import li2str
 import comment_subj
@@ -191,23 +192,23 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
                 \n\t\t$ kpy vas_make_ini.py -s {jobname} -j {vjob} -al\
                 \n\t\t$ qsub -N {jname} $SB/pypbs/pbs_vasp.sh "
     kisti.vas += f"\n\t    :: RERUN Opt for failed opt"
-    kisti.vas += f"\n\t\t$ qsub -N {jname} $SB/pypbs/pbs_vasp_kisti_sklopt.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {jname} $SB/pypbs/obsolete/pbs_vasp_kisti_sklopt.sh"
     kisti.vas += f"\n\t    :: KPOINTS Sampling"
     kisti.vas += f"\n\t\t$ python $(which vas_make_ini.py) -j kp -s POSCAR -kd 2 -kps 2 1 4 1 6 1 8 1"
     kisti.vas += f"\n\t    :: FAST Run using Backfillingn"
     kisti.vas += f"\n\t\t$ qsub -N {jname} -l walltime=1:00:00 $SB/pypbs/pbs_vasp.sh "  
     kisti.vas += f"\n\t    :: SLAB XY-relax"
     kisti.vas += f"\n\t\t$ kpy vas_make_ini.py -s POSCAR.{jname} -j copt -exe xyrelax"
-    kisti.vas += f"\n\t\t$ qsub -N {jname} -v crelax=yes $SB/pypbs/pbs_vasp_kisti_skl.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {jname} -v crelax=yes $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     kisti.vas += f"\n\t    :: long"
-    kisti.vas += f"\n\t\t$ qsub -N {jname} $SB/pypbs/pbs_vasp_kisti_skllong.sh"
-    kisti.vas += f"\n\t\t$ qsub -N {jname} -q long -l walltime=96:00:00 $SB/pypbs/pbs_vasp_kisti_skl.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {jname} $SB/pypbs/obsolete/pbs_vasp_kisti_skllong.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {jname} -q long -l walltime=96:00:00 $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     kisti.vas += f"\n\t    :: GAMMA, ncl"
-    kisti.vas += f"\n\t\t$ qsub -N {jname} -v exe=gamma $SB/pypbs/pbs_vasp_kisti_skl.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {jname} -v exe=gamma $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     kisti.vas += f"\n\t    :: MEMORY Issue run half process to save memory usage"
-    kisti.vas += f"\n\t\t$ qsub -N {jname} -l select=20:ncpus=40:mpiprocs=20:ompthreads=1 $SB/pypbs/pbs_vasp_kisti_skl.sh"
-    kisti.vas += f"\n\t\t$ qsub -N {jname} -l select={nnode}:ncpus=40:mpiprocs={nproc}:ompthreads=1 $SB/pypbs/pbs_vasp_kisti_skl.sh"
-    kisti.vas += f"\n\t\t$ qsub -N {jname} $SB/pypbs/pbs_vasp_kisti_skl2.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {jname} -l select=20:ncpus=40:mpiprocs=20:ompthreads=1 $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {jname} -l select={nnode}:ncpus=40:mpiprocs={nproc}:ompthreads=1 $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {jname} $SB/pypbs/obsolete/pbs_vasp_kisti_skl2.sh"
     kisti.vas += f"\n\t\t    pbs_vasp_kisti_skl2 for half use of cpu for memory issue"
     kisti.vas += f"\n\t    :: CONT"
     kisti.vas += f"\n\t\t(mag) $ kpy vas_make_cont.py -s {jobname} -j mag -io MAGMOM \"75*0 4.5 2*1.5\" -cs"
@@ -215,7 +216,7 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
     kisti.vas += f"\n\t    :: MD"
     kisti.vas += f"\n\t\t(NVE) $ kpy vas_make_ini.py -s {jobname} -j mdnve -k g -d d2510c"
     kisti.vas += f"\n\t\t(NVT) $ kpy vas_make_ini.py -s {jobname} -j md -io TEBEG 1300 TEEND 500 -k g -d HfSe2O3Q"
-    kisti.vas += f"\n\t\t(NVT) $ qsub -N {jobname} -v exe=gam $SB/pypbs/pbs_vasp_kisti_skl.sh"
+    kisti.vas += f"\n\t\t(NVT) $ qsub -N {jobname} -v exe=gam $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     kisti.vas += f"\n\t    :: NEB"
     # VASP divides the total MPI ranks among the NEB images first.  For NEB,
     # On KISTI, vas_make_ini.py detects job=neb, interprets -N/--nnode as
@@ -230,7 +231,7 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
     neb_nproc = nproc or 40
     neb_nproc_option = f" -np {nproc}" if nproc else ""
     kisti.vas += f"\n\t\t$ kpy vas_make_ini.py -s {jobname} -j neb -al -N {nnode}{neb_nproc_option} -ja {option} -ni {nimages}"
-    kisti.vas += f"\n\t\t$ qsub -N {neb_jname} -l select={neb_nnode}:ncpus=40:mpiprocs={neb_nproc}:ompthreads=1 $SB/pypbs/pbs_vasp_kisti_skl.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {neb_jname} -l select={neb_nnode}:ncpus=40:mpiprocs={neb_nproc}:ompthreads=1 $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     kisti.vas += f"\n\t\t    PBS select={neb_nnode}: {nimages} intermediate images * {nnode} nodes/image"
     kisti.vas += f"\n\t\tcf. info_vasp.py -j make for further information"
     kisti.vas += f"\n\t    :: FAKER Job & OVERwrite"
@@ -239,7 +240,7 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
     kisti.vas += f"\n\t\t(overwrite)"
     kisti.vas += f"\n\t\t$ kpy vas_make_ini.py -j {vjob} -s {jobname} -r on -al -d dnameid : o-overwrite n-not submit job"
     kisti.vas += f"\n\t    :: (OORINano)"
-    kisti.vas += f"\n\t\t$ qsub -N {jname} -v cat='orr' pbs_vasp_kisti_skl.sh"
+    kisti.vas += f"\n\t\t$ qsub -N {jname} -v cat='orr' $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     ### IRON(slurm)
     if not nproc:
         nproc = nnode * nXn[partition]
@@ -286,9 +287,14 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
             \n\t    -c (--cpus-per-task: ncpu/2 per node for memory {ncpu}\
             \n\t    --ntasks-per-node {nXn[partition]/2} in case doesnot know ncpu/node\
             "
-    slurm.siesta = " === Job submission"
-    slurm.siesta += f"\n        sbatch -J {dirname} -p X{partition} -N {nnode} -n {nproc} /home/joonho/sandbox/pypbs/slurm_siesta.sh\
-            \n\t:: Alpha Project\
+    siesta_input = quote(inf)
+    siesta_dir = quote(dirname)
+    siesta_cases = [
+        ("INI", f'sbatch -J {siesta_dir} -p X{partition} -N {nnode} -n {nproc} --export=ALL "$SB/pypbs/slurm_siesta.sh" {siesta_input}'),
+    ]
+    slurm.siesta = "\n".join(f"    :: {case}\n        {command}" for case, command in siesta_cases)
+    slurm.qtc = f"\
+            \n\t:: QTC Atom\
             \n\t    (Two atom dissociation)\
             \n\t    Match with VASP: -q dirname (wdir=cal), -pj (-vj) vasp_job (siesta job=3.alpha) subjob (siesta input)\
             \n\t\tBatch1:\
@@ -340,7 +346,6 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
             \n\t\t\t(TEST_HOME) $ ./batch2b.sh {dirname} X{partition} {sjob}      ! qsub at failed directories\
             "
     
-    #slurm.siesta += f"\n        sbatch -J {dirname} -p X{partition} -N {nnode} -n {nproc} --export=exe='gam' /home/joonho/sandbox/pypbs/slurm_sbatch.sh"
 
 
     if nproc != nnode * nXn[partition]:
@@ -522,12 +527,18 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
             print(nc.build)
             print(dac.build)
         print(slurm.pbs)
-    elif work == 'kisti' or work == 'pbs':
-        print("=== PBS in KISTI ===")
+    elif work == 'hangang':
+        print('Hangang Slurm VASP')
+        print(f'sbatch --job-name={jname} --nodes="$NODES" --ntasks-per-node="$RANKS_PER_NODE" '
+              '--time="$WALLTIME" --comment="$HANGANG_COMMENT" "$SB/pypbs/hangang_vasp_cpu.sh"')
+        print('hangang_job.py status | history | show | cancel | hold | release | nodes')
+        print('See pypbs/README.hangang.md for the inputs and GPU example.')
+    elif work in ('kisti', 'nurion', 'pbs'):
+        print("=== Nurion PBS ===")
         print("    Bash ")
         print(kisti.shell)
         print(kisti.pbs)
-        print("=== VASP in KISTI ===")
+        print("=== VASP on Nurion ===")
         if subwork == 'vasp':
             print(comment_subj.vasp.run)
             print(comment_sys.server.kisti.pbs)
@@ -541,13 +552,13 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
         
         if not jname:
             jname=f'{keyvalues}_test'
-        print(f"\tqsub -N {jname} pbs_vasp_kisti_skl.sh")
-        print(f"\tqsub -N {jname} -v cat='{kv}' pbs_vasp_kisti_skl.sh")
+        print(f"\tqsub -N {jname} $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh")
+        print(f"\tqsub -N {jname} -v cat='{kv}' $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh")
         print("\nNonoCore Package Development:")
         print(nc.build)
 
     elif work == 'vasp':
-        print("KISTI: vasp")
+        print("Nurion PBS: vasp")
         print(kisti.vas)
         print(kisti.shell)
         print(kisti.pbs)
@@ -556,6 +567,9 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
     elif work == 'siesta':
         print("Pt(platinum:slurm): siesta")
         print(slurm.siesta)
+    elif work == 'qtc':
+        print("QTC: Alpha Project")
+        print(slurm.qtc)
     else:
         print("build more works")
     return 0 
@@ -564,12 +578,12 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
 def main():
 
     parser = argparse.ArgumentParser(description="show command Amp/Qchem/ etc ")
-    parser.add_argument('work', choices=['slurm','kisti','amp','qchem','ga','gpu','vasp','pbs','siesta'],  help="one of amp, qchem, mldyn for ML dyn")
+    parser.add_argument('work', choices=['slurm','hangang','nurion','kisti','amp','qchem','ga','gpu','vasp','pbs','siesta','qtc'],  help="one of amp, qchem, mldyn for ML dyn")
     parser.add_argument('-sw', '--subwork', choices=['vasp', 'mldyn', 'nc', 'crr', 'amp', 'vaspnc', 'vasnc'], help="one of amp, qchem, mldyn for ML dyn")
     parser.add_argument('-js','--job_submit', default='qsub', choices=['chi','qsub','getqsub', 'node'],  help="where the job running ")
     parser.add_argument('-j', '--jobname', default='POSCAR.test', help="queue name for qsub shown by qstat")
-    parser.add_argument('-vj','--package_job', default='sp', help="vasp job input for vas_make_ini.py; siesta alpha dir")
-    parser.add_argument('-sj','--package_subjob', default='mag', help="vasp subjob input for vas_make_ini.py to make INCAR.spmag; siesta input")
+    parser.add_argument('-vj','--package_job', default='sp', help="vasp job input for vas_make_ini.py; qtc alpha dir")
+    parser.add_argument('-sj','--package_subjob', default='mag', help="vasp subjob input for vas_make_ini.py to make INCAR.spmag; qtc input")
     parser.add_argument('-kv', '--keyvalues', nargs='*', help='change a keyword in print')
     parser.add_argument('-no', '--nodename', help='if needed, specify nodename')
     ### flowing slurm option
@@ -592,13 +606,15 @@ def main():
     if args.package_job == 'neb' and args.nimages < 1:
         parser.error('-ni/--nimages must be at least 1 for NEB')
 
-    if args.work == 'siesta':
+    if args.work == 'qtc':
         args.package_subjob = 'switch'
         if args.package_job == 'sp':
             args.package_job = '2.alpha'
 
     if not args.infile:
-        if args.subwork == 'amp':
+        if args.work == 'siesta':
+            infile = 'RUN.fdf'
+        elif args.subwork == 'amp':
             infile = 'OUTCAR'
         elif args.subwork == 'nc':
             infile = 'test_HER.py'

@@ -19,7 +19,7 @@ def main():
     parser.add_argument('-d', '--dir1', help='input work directory')
     ### choose: p, s, m, w
     gselection = parser.add_mutually_exclusive_group()
-    gselection.add_argument( '-w', '--works', nargs='*', choices=['qchem','amp','vasp','pbs','slurm','lmp','nc'], help='remove depending on dirjob')
+    gselection.add_argument( '-w', '--works', nargs='*', choices=['qchem','amp','vasp','pbs','slurm','lmp','nc','siesta'], help='remove depending on dirjob')
     gselection.add_argument('-p', '--prefix', nargs='*')
     gselection.add_argument('-s', '--suffix', nargs='*')
     gselection.add_argument('-m', '--match', nargs='*')
@@ -29,6 +29,7 @@ def main():
     parser.add_argument('-ms', '--match_show', action='store_true')
     parser.add_argument('-a', '--all_remove', action='store_true')
     parser.add_argument('-y', '--yes', action='store_true')
+    parser.add_argument('--dry-run', action='store_true', help='show cleanup commands without executing or prompting')
     parser.add_argument('-R', '--recursive', action='store_true')
     parser.add_argument('-u', '--usage', action='store_true')
 
@@ -40,6 +41,8 @@ def main():
         print(f"3. -R for recursive")
         print(f"Usage::")
         print(f"\tdir_jobs.py -j clean -w pbs")
+        print(f"\tdir_jobs.py -j clean -w siesta -d H2Otest --dry-run")
+        print(f"\tdir_jobs.py -j clean -w siesta -d H2Otest -y")
         print(f"\tdir_jobs.py -j touch -R")
         sys.exit(0)
     path = os.path.abspath(args.dir1 or os.getcwd())
@@ -75,7 +78,17 @@ def main():
             show_match=args.match_show,
             all_rm=args.all_remove,
             yes=args.yes,
+            dry_run=args.dry_run,
             )
+
+        if args.works and 'siesta' in args.works:
+            from libsiesta import siesta_input_protection
+            if len(args.works) != 1:
+                parser.error('use -w siesta separately to keep its input-file protections')
+            try:
+                config.siesta_protected = siesta_input_protection(path, recursive=args.recursive)
+            except (OSError, ValueError) as exc:
+                parser.error(str(exc))
 
         clean_work = partial(dir_clean, config=config)
 

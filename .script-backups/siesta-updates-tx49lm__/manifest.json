@@ -1,0 +1,79 @@
+[
+  {
+    "source": "pysiesta_tools/libfdf.py",
+    "destination": "pysiesta/libfdf.py",
+    "mode": 420,
+    "source_sha256": "f105721727fbcee1d553104f352fad9abe915b243beba325a32038354203d429",
+    "original_sha256": "f105721727fbcee1d553104f352fad9abe915b243beba325a32038354203d429"
+  },
+  {
+    "source": "pysiesta_tools/libsiesta.py",
+    "destination": "pysiesta/libsiesta.py",
+    "mode": 420,
+    "source_sha256": "b158466fa26a535085d97932e3135bfdc62951856a9525d5da5adf120c5713cc",
+    "original_sha256": "660811a969a0bd703fbe4529c268587f2ed0758ac5cff1c6151240d4213dd7f6"
+  },
+  {
+    "source": "pysiesta_tools/siesta_input_check.py",
+    "destination": "pysiesta/siesta_input_check.py",
+    "mode": 493,
+    "source_sha256": "89c8201e03bf9b97e09c658f11efdaf02c90d46638b05d34a5194909e1d842e0",
+    "original_sha256": null
+  },
+  {
+    "source": "pysiesta_tools/fdf_show.py",
+    "destination": "pysiesta/fdf_show.py",
+    "mode": 493,
+    "source_sha256": "df28bb77120eb645ea062338673ae12a81b582776550eb8c1b3a4691ff6a3df7",
+    "original_sha256": "eb86ac336282b2353d7e5c7e0b6ef2b70a14f6c10dd7959016367129bcc3d2ca"
+  },
+  {
+    "source": "pysiesta_tools/fdf_diff.py",
+    "destination": "pysiesta/fdf_diff.py",
+    "mode": 493,
+    "source_sha256": "98cdfd64376b05742ec0977fc0285e82a6f1dc61b50009da60ea91efdd944fff",
+    "original_sha256": "cda01e1b6171f6f3e965dbdd464c35c6e0e51ce47c4293de71345d3903fd697e"
+  },
+  {
+    "source": "pysiesta_tools/diff_fdf.py",
+    "destination": "pysiesta/diff_fdf.py",
+    "mode": 493,
+    "source_sha256": "931c536f31bf315b65519140e1387d1610b65b44da1f653a5abc242e17a0829f",
+    "original_sha256": "d2bc74a4d37bd2338efa16489d54fb31801b9ab6ea60bd6424b27d1c0ee13467"
+  },
+  {
+    "source": "pycommon_tools/dir_jobs.py",
+    "destination": "pycommon/dir_jobs.py",
+    "mode": 493,
+    "source_sha256": "6d8b86905156f09f91afb7f614d7a7660d5e35fb1f53c5e89ec2d571c29ccbb8",
+    "original_sha256": "581340be934a3cc09089607530185748a35d85ce4b30c31f696d80f11fd3a6a1"
+  },
+  {
+    "source": "pycommon_tools/libdir/clean.py",
+    "destination": "pycommon/libdir/clean.py",
+    "mode": 420,
+    "source_sha256": "f5a96b06188d32b836c7e2e006f59e87fda0250b2a99a75387700d021fe0feb5",
+    "original_sha256": "f5a96b06188d32b836c7e2e006f59e87fda0250b2a99a75387700d021fe0feb5"
+  },
+  {
+    "source": "pycommon_tools/libdir/policy.py",
+    "destination": "pycommon/libdir/policy.py",
+    "mode": 420,
+    "source_sha256": "625f743ba44bb68cb91908d78aa84b6a88caab30d7a32ad6b9ca8101c545ab65",
+    "original_sha256": "da0b7d6faf8341782f23c6c148759fab9dd9e076ce10a569e2d8809e52970334"
+  },
+  {
+    "source": "pysiesta_tools/libatom.py",
+    "destination": "pysiesta/libatom.py",
+    "mode": 420,
+    "original_sha256": null,
+    "source_sha256": "afaf7e0b3fcc9d00f9930f5329ded8dc4f3f261100fddccfcce13ea0270f6667"
+  },
+  {
+    "source": "pysiesta_tools/siesta_check.py",
+    "destination": "pysiesta/siesta_check.py",
+    "mode": 493,
+    "original_sha256": null,
+    "source_sha256": "ddb98d464aa3846acd450df0de1834548a77a12e4d68e355d149f768d8f2ae37"
+  }
+]

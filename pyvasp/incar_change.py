@@ -23,8 +23,7 @@ def change_incar_byjob(incar, job, outf=None):
     ### if outfile == INCAR, change old file
     if outf == 'INCAR':
         os.system("cp INCAR INCAR_o")
-    #change_incar_bydic(incar, kw, outf=outf)
-    modify_incar_bydic(incar, kw, outf=outf)
+    change_incar_bydic(incar, kw, outf=outf)
     return 0
 
 

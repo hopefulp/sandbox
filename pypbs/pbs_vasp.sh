@@ -1,1 +1,1 @@
-pbs_vasp_kisti_skl.sh
+obsolete/pbs_vasp_kisti_skl.sh

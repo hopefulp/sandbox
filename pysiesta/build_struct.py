@@ -1,103 +1,12 @@
-#!/usr/bin/env python3
+#!/home/joonho/anaconda3/bin/python
 import argparse
+import os
+import sys
+
 import numpy as np
-from ase import Atoms
-from ase.data import atomic_numbers
 from libsci import generate_distances
-import os, sys
+from libsiesta import generate_diatomic, get_num_species, write_fdf
 
-
-
-"""
-Create ASE Atoms object for diatomic molecule with distance r (Å).
-cell z-axis is changing
-
-def generate_diatomic(atom1, atom2, r):
-    atoms = Atoms(f'{atom1}{atom2}',
-                  positions=[[0, 0, 0], [0, 0, r]],
-                  pbc=False)
-    atoms.center(vacuum=10.0)  # add vacuum padding
-    return atoms
-"""
-
-def generate_diatomic(atom1, atom2, r, cell_size, vacuum=10.0):
-    """Create ASE Atoms object for diatomic molecule with distance r (Å).
-       Cell size is based on maximum distance + 2*vacuum.
-       Atoms are centered along the z-axis."""
-    z_center = cell_size / 2.0
-    z1 = z_center - r / 2.0
-    z2 = z_center + r / 2.0
-
-    atoms = Atoms(
-        f'{atom1}{atom2}',
-        positions=[
-            [cell_size / 2.0, cell_size / 2.0, z1],
-            [cell_size / 2.0, cell_size / 2.0, z2],
-        ],
-        cell=[cell_size, cell_size, cell_size],
-        pbc=False
-    )
-    return atoms
-
-
-
-
-
-def get_num_species(atoms):
-    atom_kinds = []
-    for atom in atoms:
-        if atom.symbol not in atom_kinds:
-            atom_kinds.append(atom.symbol)
-    print(f"Unique atoms species: {atom_kinds}")
-    return len(atom_kinds)
-
-
-def write_fdf(filename, atoms):
-    """
-    Write minimal SIESTA .fdf input structure from an ASE Atoms object.
-    Includes    NumberOfAtoms
-                NumberOfSpecies
-                LatticeVectors
-                ChemicalSpeciesLabel
-                AtomicCoordinatesAndAtomicSpecies.
-    """
-
-    # --- Unique species dictionary (sorted for reproducibility) ---
-    symbols = sorted(set([atom.symbol for atom in atoms]))
-    species_dict = {sym: i+1 for i, sym in enumerate(symbols)}  # 1-based index
-
-    with open(filename, "w") as f:
-        # Header
-        f.write(f"NumberOfAtoms {len(atoms)}\n")
-        f.write(f"NumberOfSpecies {len(species_dict)}\n\n")
-
-
-        # ChemicalSpeciesLabel block
-        f.write("%block ChemicalSpeciesLabel\n")
-        for sym, idx in species_dict.items():
-            Z = atomic_numbers[sym]  # atomic number
-            f.write(f"  {idx}  {Z}  {sym}\n")
-        f.write("%endblock ChemicalSpeciesLabel\n\n")
-
-
-        f.write("LatticeConstant 1.00000 Ang\n")
-
-        # Lattice vectors (angstrom)
-        f.write("%block LatticeVectors\n")
-        for vec in atoms.cell:  # 3x3 matrix
-            f.write(f"  {vec[0]:12.6f} {vec[1]:12.6f} {vec[2]:12.6f}\n")
-        f.write("%endblock LatticeVectors\n\n")
-
-        f.write("AtomicCoordinatesFormat Ang\n")
-
-        # Atomic coordinates (Cartesian, Angstrom)
-        f.write("%block AtomicCoordinatesAndAtomicSpecies\n")
-        for atom in atoms:
-            x, y, z = atom.position
-            sym = atom.symbol
-            idx = species_dict[sym]
-            f.write(f"  {x:12.6f} {y:12.6f} {z:12.6f}  {idx}\n")
-        f.write("%endblock AtomicCoordinatesAndAtomicSpecies\n")
 
 def main():
     parser = argparse.ArgumentParser(

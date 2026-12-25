@@ -7,18 +7,9 @@ from scipy.optimize import fminbound, leastsq
 from NanoCore import *
 import NanoCore.siesta as s2
 
-def write_kpoint(kpoints):
+from libsiesta import write_kpoint
 
 
-    #--------------KPT.fdf-----------------
-    fileK = open('KPT.fdf','w')
-    fileK.write("%block kgrid_Monkhorst_Pack\n")
-    fileK.write("   %i   0   0   0.0\n" % kpoints[0])
-    fileK.write("   0   %i   0   0.0\n" % kpoints[1])
-    fileK.write("   0   0   %i   0.0\n" % kpoints[2])
-    fileK.write("%endblock kgrid_Monkhorst_Pack\n")
-    fileK.close()
-        
 class siesta_eos():
     
     def __init__(self):

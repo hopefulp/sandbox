@@ -1,0 +1,65 @@
+[
+  {
+    "source": "slurm_siesta.sh",
+    "destination": "pypbs/slurm_siesta.sh",
+    "mode": 493,
+    "source_sha256": "167c66cf8bc6e895477e546363558381c202fede240af813bea91dc8c011c3a9",
+    "original_sha256": "3d48a12d20f14839358b73abe6a48cadb014f36fd1475350fbbd897bd90c6893"
+  },
+  {
+    "source": "pysiesta_tools/libfdf.py",
+    "destination": "pysiesta/libfdf.py",
+    "mode": 420,
+    "source_sha256": "f105721727fbcee1d553104f352fad9abe915b243beba325a32038354203d429",
+    "original_sha256": "cd77835e99998effd3b6a6d8c45a21c2154e63c624e0267fdb2a3231bd62ca5c"
+  },
+  {
+    "source": "pysiesta_tools/fdf_show.py",
+    "destination": "pysiesta/fdf_show.py",
+    "mode": 493,
+    "source_sha256": "eb86ac336282b2353d7e5c7e0b6ef2b70a14f6c10dd7959016367129bcc3d2ca",
+    "original_sha256": null
+  },
+  {
+    "source": "pysiesta_tools/fdf_diff.py",
+    "destination": "pysiesta/fdf_diff.py",
+    "mode": 493,
+    "source_sha256": "cda01e1b6171f6f3e965dbdd464c35c6e0e51ce47c4293de71345d3903fd697e",
+    "original_sha256": null
+  },
+  {
+    "source": "pysiesta_tools/diff_fdf.py",
+    "destination": "pysiesta/diff_fdf.py",
+    "mode": 493,
+    "source_sha256": "d2bc74a4d37bd2338efa16489d54fb31801b9ab6ea60bd6424b27d1c0ee13467",
+    "original_sha256": null
+  },
+  {
+    "source": "pycommon_tools/dir_jobs.py",
+    "destination": "pycommon/dir_jobs.py",
+    "mode": 493,
+    "source_sha256": "581340be934a3cc09089607530185748a35d85ce4b30c31f696d80f11fd3a6a1",
+    "original_sha256": "2614ad3b73183c06752ae52b40785970c30d1ebd92546ab788cd93e22af05821"
+  },
+  {
+    "source": "pycommon_tools/libdir/clean.py",
+    "destination": "pycommon/libdir/clean.py",
+    "mode": 420,
+    "source_sha256": "f5a96b06188d32b836c7e2e006f59e87fda0250b2a99a75387700d021fe0feb5",
+    "original_sha256": "d1ac6446782bab9a272e550e11cfb3b8baa573c0da8ee84b21d02db969924ee2"
+  },
+  {
+    "source": "pycommon_tools/libdir/policy.py",
+    "destination": "pycommon/libdir/policy.py",
+    "mode": 420,
+    "source_sha256": "da0b7d6faf8341782f23c6c148759fab9dd9e076ce10a569e2d8809e52970334",
+    "original_sha256": "856dc10557f1d9eca7f416b9b552e7b0277337d96e656beeb90b25344ee123f4"
+  },
+  {
+    "source": "pycommon_tools/libdir/siesta.py",
+    "destination": "pycommon/libdir/siesta.py",
+    "mode": 420,
+    "source_sha256": "5797e1928cb654b010616ee4e1cea6d8d7f2a690c3ba4a8e73b5f47a63cc904b",
+    "original_sha256": null
+  }
+]

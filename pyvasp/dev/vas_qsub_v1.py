@@ -105,21 +105,21 @@ def qsub_command(ndir, queue=None, option=None, vasp_exe=None, lkisti=None, Lrun
         if option == 'mem':
             hproc = int(np/2)
             ### due to memory prob for band calculation of large sc, use hmem = np/2
-            s = f"qsub -N {ndir} -l select={nnode}:ncpus={np}:mpiprocs={hproc}:ompthreads=1  $SB/pypbs/pbs_vasp_kisti_skl.sh"
+            s = f"qsub -N {ndir} -l select={nnode}:ncpus={np}:mpiprocs={hproc}:ompthreads=1  $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
         ### long queue
         elif option and 'long' in option:
             hour = 96       # as defult for 4 days in KISTI
             if not option.isalpha():
                 i = startnum(option)
                 hour = option[i:]
-            s = f"qsub -N {ndir} -q long -l walltime={hour}:00:00 $SB/pypbs/pbs_vasp_kisti_skl.sh"
+            s = f"qsub -N {ndir} -q long -l walltime={hour}:00:00 $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
         elif option == 'opt':
-            s = f"qsub -N {ndir} $SB/pypbs/pbs_vasp_kisti_sklopt.sh"
+            s = f"qsub -N {ndir} $SB/pypbs/obsolete/pbs_vasp_kisti_sklopt.sh"
         ### for quick run: decrease walltime to fast run in kisti
         elif lkisti == 'kp':
-            s = f"qsub -N {ndir} {str_vasp} -l walltime=1:00:00 $SB/pypbs/pbs_vasp_kisti_skl.sh"
+            s = f"qsub -N {ndir} {str_vasp} -l walltime=1:00:00 $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
         else:
-            s = f"qsub -N {ndir} {str_vasp} $SB/pypbs/pbs_vasp_kisti_skl.sh"
+            s = f"qsub -N {ndir} {str_vasp} $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     elif hostname == 'pt':
         if vasp_exe:
             if 'g' in vasp_exe:

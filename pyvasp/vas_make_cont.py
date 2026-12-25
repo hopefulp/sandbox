@@ -13,7 +13,7 @@ from libincar   import modify_incar_byjob, modify_incar_bykv #, add_inckv_bysubj
 from libposcar  import modify_POSCAR #, pos2dirname, get_poscar
 from libvas     import jg_poscar, jg_kpoints,jg_kpoints_copy, jg_incar, jg_potcar, jg_linkw, jg_linkc
 from libkpoints import mod_kpoints
-from vas_qsub   import qsub_command, QueueConfig
+from vas_qsub   import QueueConfig, add_hangang_options, hangang_queue_from_args, qsub_command
 from libcluster import detect_cluster
 
 def change_incar(odir, ndir, job, incar_opt, incar_kws, incar_remove):
@@ -265,7 +265,8 @@ def vasp_cont_1dir(job, subjob, odir, ndir, incar, incopt, kopt, Lrun, option, q
         os.chdir(pwd)
 
     ### 6: Job submit: qsub
-    qsub_command(ndir, queue=queue, option=option, cluster=cluster)
+    qsub_command(ndir, queue=queue, option=option, cluster=cluster,
+                 Lrun=Lrun if cluster == 'hangang' else None)
     return 0
 
 def main():
@@ -303,8 +304,9 @@ def main():
     qsub.add_argument('-cs', '--check_server', action='store_true', help='check server for incar change')
     qsub.add_argument('-x', '--partition', type=int,            help='partition number in qsub')
     qsub.add_argument('-N', '--nnode',     type=int,            help='number of nodes in qsub')
-    qsub.add_argument('-np', '--nproc',    type=int,            help='nprocess in qsub')
+    qsub.add_argument('-np', '--nproc',    type=int,            help='MPI ranks, total for Pt and per node for Hangang')
     qsub.add_argument('-o', '--option', choices=['opt','mem','sim','long','ml'], help="vasp error: converge, memory issue, sim for not to change INCAR")
+    add_hangang_options(qsub)
     parser.add_argument('-u', '--usage',   action='store_true', help='print usage')
     args = parser.parse_args()
 
@@ -318,6 +320,8 @@ def main():
             parser.error("Need partition(str), nnode (int) and nproc (int) with partition (str)")
             sys.exit(1)
         queue = QueueConfig(args.partition, args.nnode, args.nproc)
+    elif cluster == "hangang":
+        queue = hangang_queue_from_args(args)
     #elif cluster == "kisti":
     #    queue = None
         

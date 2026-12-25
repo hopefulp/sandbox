@@ -1,32 +1,34 @@
 #!/home/joonho/anaconda3/bin/python
-'''
-structout2fdf의 Docstring
-read Siesta outfile and write STRUCT.fdf input file for next job
-    Sesta outfile: Label.STRUCT_OUT
-    Usage {file} Label.STRUCT_OUT [-o output_filename]
-        output_filename will be STRUCT.fdf for Siesta input in the next job
-'''
-import argparse
-import sys, os
-from oorinano.calculator import siesta as s2
+"""Convert SIESTA STRUCT_OUT to a structure FDF."""
 
-def write_siesta_struct(inf, outf):
-    atom = s2.read_struct_out(inf)
-    s2.writeAtomicStructure(atom, fname=outf)
-    return 0
+import argparse
+from pathlib import Path
+
+from libsiesta import write_siesta_struct
+
 
 def main():
-    parser = argparse.ArgumentParser(description='To get rid of abnormal DOS at start energy')
-    parser.add_argument('file',  nargs='?', help='read atoms file in fdf')
-    parser.add_argument('-o', '--outfile', default='struct_out.fdf', help='save original DOSCAR to DOSCAR_o')
-    parser.add_argument('-u', '--usage', action='store_true')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path, help="STRUCT_OUT file or job directory containing one")
+    parser.add_argument("-o", "--outfile", default="struct_out.fdf",
+                        help="output structure FDF (default: struct_out.fdf)")
+    parser.add_argument("-u", "--usage", action="help")
     args = parser.parse_args()
+    source = args.path.expanduser()
+    if source.is_dir():
+        matches = sorted(p for p in source.iterdir()
+                         if (p.name == "STRUCT_OUT" or p.name.endswith(".STRUCT_OUT")) and p.is_file())
+        if not matches:
+            parser.error(f"no STRUCT_OUT file found in {source}")
+        if len(matches) > 1:
+            parser.error(f"multiple STRUCT_OUT files in {source}; specify one: "
+                         + ", ".join(p.name for p in matches))
+        source = matches[0]
+    if not source.is_file():
+        parser.error(f"input file not found: {source}")
+    write_siesta_struct(source, args.outfile)
+    print(f"Wrote {Path(args.outfile).resolve()}")
 
-    if args.usage:
-        print(__doc__.format(file=os.path.basename(__file__)))
-        sys.exit(0)
-    write_siesta_struct(args.file, args.outfile)
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
-

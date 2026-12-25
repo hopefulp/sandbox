@@ -46,7 +46,7 @@ incar_kw={  'ISTART': '0', 'ICHARG': '2', 'ISPIN': '1', 'MAGMOM': f'{natom} * 0'
             'ENCUT' : '400', 'NELMIN': '4', 'NELM' : '500', 'EDIFF': '1E-4', 'ISYM': '0', 'ADDGRID':'.TRUE.', 'LREAL':'Auto'
             }
 
-def get_vasp_repository():
+def get_vasp_repository(cluster=None):
     """ 
         my vasp repository for POTCAR & KPOTINS 
     """
@@ -57,11 +57,13 @@ def get_vasp_repository():
     #proc = subprocess.Popen(["cat", "/etc/services"], stdout=subprocess.PIPE, shell=True)
     #(out, err) = proc.communicate()
     #print "program output:", out
-    cluster = detect_cluster()
+    cluster = cluster or detect_cluster()
     user=os.getenv('USER')
     #if cluster == 'chi' or cluster == 'pt' or cluster == 'iron' or cluster == 'mlet':
     if cluster == 'kisti':
         ini_dvasp = f"/home01/{user}/sandbox/pyvasp/ini"
+    elif cluster == 'hangang':
+        ini_dvasp = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'ini')
     else:
         ini_dvasp = '/home/joonho/sandbox/pyvasp/ini'
 

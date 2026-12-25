@@ -76,7 +76,7 @@ def _build_kisti_command(ndir, option, vasp_exe, lkisti):
         return (
             f"qsub -N {ndir} "
             f"-l select={nnode}:ncpus={np}:mpiprocs={hproc}:ompthreads=1 "
-            f"$SB/pypbs/pbs_vasp_kisti_skl.sh"
+            f"$SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
         )
 
     if option and "long" in option:
@@ -84,20 +84,20 @@ def _build_kisti_command(ndir, option, vasp_exe, lkisti):
         return (
             f"qsub -N {ndir} -q long "
             f"-l walltime={hour}:00:00 "
-            f"$SB/pypbs/pbs_vasp_kisti_skl.sh"
+            f"$SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
         )
 
     if option == "opt":
-        return f"qsub -N {ndir} $SB/pypbs/pbs_vasp_kisti_sklopt.sh"
+        return f"qsub -N {ndir} $SB/pypbs/obsolete/pbs_vasp_kisti_sklopt.sh"
 
     if lkisti == "kp":
         return (
             f"qsub -N {ndir} {str_vasp} "
             f"-l walltime=1:00:00 "
-            f"$SB/pypbs/pbs_vasp_kisti_skl.sh"
+            f"$SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
         )
 
-    return f"qsub -N {ndir} {str_vasp} $SB/pypbs/pbs_vasp_kisti_skl.sh"
+    return f"qsub -N {ndir} {str_vasp} $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
 
 
 def _kisti_vasp_flag(vasp_exe):

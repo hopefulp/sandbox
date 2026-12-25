@@ -108,7 +108,7 @@ amp.amp_scan="amp_scan.sh\
             \n\t\tdirect run at node with scan\
             "
 # kisti  = " " makes error: 149: gkey==instance.name if not instance
-kisti.pbs_vasp_kisti_skl = "Usage:: (direct) qsub -N job(dir)name $SB/pbs_vasp_kisti_skl.sh\
+kisti.pbs_vasp_kisti_skl = "Usage:: (direct) qsub -N job(dir)name $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh\
                             \n\t\t\t\t(vasp)python $(which vas_make_...py) args(-j, -d, -nd)\
                             \n\t\t\t\t    Skylake for VASP\
                             \n\t\t\t\t    setting: nnode=20, nproc=40 in 40\
@@ -150,6 +150,14 @@ lclass_var=['QChem', 'AMP', 'Qsleep']
 #print(classobj_dict['SGE'].usage)
 
 def works(Lclassify, work,Lusage,fname,Lrun,quejob,np,nmem,que,qchem_Lsave):
+
+    if work == 'hangang':
+        print('Hangang Slurm VASP\n'
+              '  CPU: hangang_vasp_cpu.sh\n'
+              '  GPU: hangang_vasp_gpu.sh\n'
+              '  Job management: hangang_job.py --help\n'
+              '  Submission and migration examples: pypbs/README.hangang.md')
+        return 0
 
     if Lusage:
         work = 'USAGE'
