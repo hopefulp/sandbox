@@ -1,5 +1,10 @@
 #!/bin/bash
 #SBATCH --partition=normal_cpu
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=256
+#SBATCH --cpus-per-task=1
+#SBATCH --time=24:00:00
+#SBATCH --comment="field=mse;appl=vasp"
 #SBATCH --exclusive
 
 # Submit from the calculation directory's parent with -J dirname.

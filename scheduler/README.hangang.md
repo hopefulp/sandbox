@@ -1,4 +1,4 @@
-# Hangang VASP jobs
+# Hangang VASP and SIESTA jobs
 
 Submit from the parent of a prepared VASP directory. The Slurm job name
 matches the directory name. VASP runs in that directory. The parent gets a
@@ -10,20 +10,20 @@ Slurm manages batch diagnostics in `slurm-JOBID.out`, unless you set
 Set `SB` to the sandbox checkout and prepare the runtime environment for your
 VASP executable before submission. If your batch copy cannot find the runner,
 export `HANGANG_VASP_SCRIPT_DIR="$SB/pypbs"` before calling `sbatch`.
-Run `showappl` on Hangang and set `HANGANG_COMMENT` to the values it gives you,
-in the form `field=VALUE;appl=VALUE`. Choose `NODES`, `RANKS_PER_NODE`,
-`CPUS_PER_TASK` and `WALLTIME` for the calculation and allocation.
+The VASP CPU, simple and optimization scripts use `field=mse;appl=vasp`.
+The SIESTA simple script uses `field=mse;appl=siesta`. These four scripts
+default to one exclusive `normal_cpu` node, 256 MPI ranks per node, one CPU
+per rank and a 24-hour walltime.
 
 ```bash
-sbatch --export=ALL --job-name=calc --nodes="$NODES" \
-    --ntasks-per-node="$RANKS_PER_NODE" --cpus-per-task="$CPUS_PER_TASK" \
-    --time="$WALLTIME" --comment="$HANGANG_COMMENT" \
-    "$SB/pypbs/hangang_vasp_cpu.sh"
+sbatch --export=ALL --job-name=calc "$SB/pypbs/hangang_vasp_cpu.sh"
+sbatch --export=ALL --job-name=calc_sie "$SB/pypbs/hangang_siesta_simple.sh" RUN.fdf
 ```
 
 The CPU wrapper uses `normal_cpu`, `--exclusive` and `srun` from
-`job_cpu.sh`. Slurm options on the submission command can override the
-partition. Use flags such as `--account` if your allocation requires them.
+`job_cpu.sh`. Slurm options on the submission command override the
+script defaults. Use `showappl` to look up other codes for `--comment`.
+Use flags such as `--account` if your allocation requires them.
 The wrapper inherits the submitted environment, including its module setup.
 It uses `SLURM_CPUS_PER_TASK` for `OMP_NUM_THREADS` when OpenMP threads have
 not been set explicitly.
