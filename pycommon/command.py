@@ -605,13 +605,14 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
         print(slurm.vas)
     elif work == 'siesta':
         input_arg = f" {siesta_input}" if inf != "RUN.fdf" else ""
-        hangang_script = f'"$SB/scheduler/hangang_siesta_{mod}.sh"{input_arg}'
+        hangang_script = f'"$SB/scheduler/hangang_siesta.sh"{input_arg}'
         print("Hangang Slurm: siesta")
         print("    (module)")
         for compiler in ("gnu", "intel"):
             print(f'        {compiler:<5} : sbatch -J {siesta_dir} "$SB/scheduler/hangang_siesta_{compiler}.sh"{input_arg}')
         print("    :: INI")
-        print(f"        sbatch -J {siesta_dir} {hangang_script}")
+        print(f"        siesta : sbatch -J {siesta_dir} --export=siesta=origin {hangang_script}")
+        print(f"        msdft  : sbatch -J {siesta_dir} {hangang_script}")
         print("    (memory)")
         print(f"        sbatch -J {siesta_dir} --ntasks-per-node=128 {hangang_script}")
         print("Platinum Slurm: siesta\n    :: INI")
