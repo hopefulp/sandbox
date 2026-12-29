@@ -22,7 +22,7 @@ case "${siesta:-msdft}" in
     msdft)
         default_exec="$HOME/opt/msdft-5.4.2/bin/siesta"
         ;;
-    original)
+    origin)
         default_exec="$HOME/opt/siesta-5.4.2/bin/siesta"
         ;;
     *)
