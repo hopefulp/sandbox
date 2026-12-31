@@ -16,9 +16,21 @@ job=${SLURM_JOB_NAME:?Specify -J dirname}
 cd -- "$parent/$job"
 [[ -r INCAR ]] || { echo "Missing INCAR in $PWD" >&2; exit 1; }
 
-binary=${EXEC:-${VASP_BIN_DIR:+$VASP_BIN_DIR/}vasp_std}
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-${SLURM_CPUS_PER_TASK:-1}}
 status=0
+variant=${variant:-std}
+
+case "$variant" in
+    std|gam|ncl) ;;
+    *) echo "Unknown VASP variant: $variant" >&2; exit 1 ;;
+esac
+
+binary="${VASP_BIN_DIR:?Load VASP module first}/vasp_${variant}"
+
+[[ -x "$binary" ]] || { echo "Missing $binary" >&2; exit 1; }
+
+echo "VASP executable: $binary"
+
 srun "$binary" > "$parent/$job.log" 2>&1 || status=$?
 mv -- "$parent/$job.log" "$parent/$job.out"
 exit "$status"

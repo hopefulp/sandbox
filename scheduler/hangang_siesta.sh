@@ -1,1 +1,1 @@
-hangang_siesta_gnu.sh
+hangang_siesta_intel.sh
