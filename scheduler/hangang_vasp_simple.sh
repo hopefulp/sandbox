@@ -9,6 +9,7 @@
 
 # Submit from the calculation directory's parent with -J dirname.
 # Load the VASP environment before submission. EXEC may override vasp_std.
+
 set -euo pipefail
 
 parent=${SLURM_SUBMIT_DIR:?Submit with sbatch}

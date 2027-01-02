@@ -24,6 +24,6 @@ EXEC=${2:-${EXEC:-${SIESTABIN:+$SIESTABIN/bin/}siesta}}
 export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-1}
 
 status=0
-srun --mpi=pmi2 --cpu-bind=cores "$EXEC" < "$input" > "$parent/$job.log" 2>&1 || status=$?
+srun -m block:block,Pack --cpu-bind=cores "$EXEC" < "$input" > "$parent/$job.log" 2>&1 || status=$?
 mv -- "$parent/$job.log" "$parent/$job.out"
 exit "$status"
