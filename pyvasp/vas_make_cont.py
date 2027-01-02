@@ -71,6 +71,53 @@ def make_incar(iopt, odir, job, ikw_opt, incar_kws, incar_remove):
         incar = change_incar(odir, job, ikw_opt, incar_kws, incar_remove)
     return incar
 
+
+def prompt_pt_queue(queue=None):
+    """Collect any missing Pt submission resources after the job directory exists."""
+    values = {
+        "partition": queue.partition if queue else None,
+        "nnode": queue.nnode if queue else None,
+        "nproc": queue.nproc if queue else None,
+    }
+    labels = {
+        "partition": "Pt partition number (-x)",
+        "nnode": "Number of nodes (-N)",
+        "nproc": "MPI ranks (-np)",
+    }
+    for name, label in labels.items():
+        while values[name] is None:
+            raw = input(f"{label}: ").strip()
+            try:
+                value = int(raw)
+            except ValueError:
+                print("Enter a positive integer.")
+                continue
+            if value < 1:
+                print("Enter a positive integer.")
+                continue
+            values[name] = value
+    return QueueConfig(values["partition"], values["nnode"], values["nproc"])
+
+
+def submit_cont_job(ndir, queue, option, Lrun, cluster):
+    """Submit after preparation; ask for Pt resources only if submission is accepted."""
+    if cluster == "pt" and (
+        queue is None or not all((queue.partition, queue.nnode, queue.nproc))
+    ):
+        if not (Lrun or yes_or_no("Will you run in qsub?")):
+            print(f"{ndir} was prepared; job submission skipped")
+            return None
+        queue = prompt_pt_queue(queue)
+        return qsub_command(ndir, queue=queue, option=option, cluster=cluster, Lrun=True)
+
+    return qsub_command(
+        ndir,
+        queue=queue,
+        option=option,
+        cluster=cluster,
+        Lrun=Lrun if cluster == "hangang" else None,
+    )
+
      
 
 ### O: Use this to comtain all the jobs
@@ -264,9 +311,8 @@ def vasp_cont_1dir(job, subjob, odir, ndir, incar, incopt, kopt, Lrun, option, q
             print("can't link to CHGCAR")
         os.chdir(pwd)
 
-    ### 6: Job submit: qsub
-    qsub_command(ndir, queue=queue, option=option, cluster=cluster,
-                 Lrun=Lrun if cluster == 'hangang' else None)
+    ### 6: Job submit: ask for Pt resources only after the directory is ready.
+    submit_cont_job(ndir, queue, option, Lrun, cluster)
     return 0
 
 def main():
@@ -313,13 +359,11 @@ def main():
     pwd = os.getcwd()
 
     cluster = detect_cluster()
-    ### Make queue system: if args.partition, get partition, nnode, nproc
+    ### Keep Pt queue settings optional while preparing the job directory.
     queue = None
     if cluster == "pt":
-        if not all([args.partition, args.nnode, args.nproc]):
-            parser.error("Need partition(str), nnode (int) and nproc (int) with partition (str)")
-            sys.exit(1)
-        queue = QueueConfig(args.partition, args.nnode, args.nproc)
+        if any(value is not None for value in (args.partition, args.nnode, args.nproc)):
+            queue = QueueConfig(args.partition, args.nnode, args.nproc)
     elif cluster == "hangang":
         queue = hangang_queue_from_args(args)
     #elif cluster == "kisti":

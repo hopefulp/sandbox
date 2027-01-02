@@ -161,6 +161,10 @@ kisti.pbs       =   f"\tqst.py : runs 'qstat -f' to see long jobnames\
 def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, keyvalues, nodename, nnode, nproc,\
                 nodelist, sftype, dtype, partition, option, nimages, nhl,idata,ndata, mod="gnu"):
 
+    requested_nodes = nnode
+    if nnode is None:
+        nnode = 4
+
     ### jname, dirname
     if 'POSCAR' in jobname:
         jname = jobname[7:]
@@ -187,9 +191,13 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
     ###### make command line in advance
     ### KISTI
     hangang = work in ('vasp', 'hangang')
-    def submit(name, *, nodes=nnode, tasks=nproc, time=None, extra='', retry=False, env=''):
+    def submit(name, *, nodes=nnode, tasks=nproc, time=None, extra='', retry=False, env='', variant=None):
         script = 'hangang_vasp_opt.sh' if retry else 'hangang_vasp_simple.sh'
-        options = [f'{env}sbatch', '-J', quote(name), '-N', str(nodes)]
+        options = [f'{env}sbatch', '-J', quote(name)]
+        if nodes is not None:
+            options.extend(['-N', str(nodes)])
+        if variant:
+            options.append(f'--export=ALL,variant={variant}')
         if tasks:
             options.append(f'--ntasks-per-node={tasks}')
         if time:
@@ -220,7 +228,7 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
     kisti.vas += f"\n\t    :: SLAB XY-relax"
     kisti.vas += f"\n\t\t$ kpy vas_make_ini.py -s POSCAR.{jname} -j copt -exe xyrelax"
     if hangang:
-        kisti.vas += "\n\t\t$ " + submit(jname, env='EXEC=vasp_std-xy ')
+        kisti.vas += "\n\t\t$ " + submit(jname, nodes=requested_nodes, variant='xyrelax')
     else:
         kisti.vas += f"\n\t\t$ qsub -N {jname} -v crelax=yes $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     kisti.vas += f"\n\t    :: long"
@@ -232,7 +240,7 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
         kisti.vas += f"\n\t\t$ qsub -N {jname} -q long -l walltime=96:00:00 $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     kisti.vas += f"\n\t    :: GAMMA, ncl"
     if hangang:
-        kisti.vas += "\n\t\t$ " + submit(jname, env='EXEC=vasp_gam ') + '\n\t\t$ ' + submit(jname, env='EXEC=vasp_ncl ')
+        kisti.vas += "\n\t\t$ " + submit(jname, nodes=requested_nodes, env='variant=gam ') + '\n\t\t$ ' + submit(jname, nodes=requested_nodes, variant='ncl')
     else:
         kisti.vas += f"\n\t\t$ qsub -N {jname} -v exe=gamma $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     kisti.vas += f"\n\t    :: MEMORY Issue run half process to save memory usage"
@@ -253,7 +261,7 @@ def show_command(work, subwork, job_submit, jobname, package_job, subjob, inf, k
     kisti.vas += f"\n\t\t(NVE) $ kpy vas_make_ini.py -s {jobname} -j mdnve -k g -d d2510c"
     kisti.vas += f"\n\t\t(NVT) $ kpy vas_make_ini.py -s {jobname} -j md -io TEBEG 1300 TEEND 500 -k g -d HfSe2O3Q"
     if hangang:
-        kisti.vas += "\n\t\t(NVT) $ " + submit('HfSe2O3Q', env='EXEC=vasp_gam ')
+        kisti.vas += "\n\t\t(NVT) $ " + submit('HfSe2O3Q', nodes=requested_nodes, env='variant=gam ')
     else:
         kisti.vas += f"\n\t\t(NVT) $ qsub -N {jobname} -v exe=gam $SB/pypbs/obsolete/pbs_vasp_kisti_skl.sh"
     kisti.vas += f"\n\t    :: NEB"
@@ -640,7 +648,7 @@ def main():
     parser.add_argument('-no', '--nodename', help='if needed, specify nodename')
     ### flowing slurm option
     parser.add_argument('-inf', '--infile', help='input file in case')
-    parser.add_argument('-N', '--nnode', default=4, type=int, help='number of nodes; nodes per image for NEB (default: 4)')
+    parser.add_argument('-N', '--nnode', type=int, help='number of nodes; nodes per image for NEB (default: 4)')
     parser.add_argument('-np', '--nproc', type=int, help='number of process: if needed')
     parser.add_argument('-nl', '--nodelist',  help='node list to assign nodes')
     parser.add_argument('-x', '--xpartition', default=3, type=int, choices=[1,2,3,4,5,6], help='if needed, specify nodename')

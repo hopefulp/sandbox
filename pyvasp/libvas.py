@@ -27,7 +27,7 @@ jg_kpoints=['dos','kp']         # band: file is required for each symmetry, kp f
 jg_kpoints_copy=['sp', 'spw', 'cont', 'mag', 'pchgd']
 ### sp for write CHGCAR, WAVCAR
 #jg_incar=['sp','cont','opt','copt','vdw','chg','chgw','dos','pchg','band','mag','kisti','neb']  # required
-jg_incar=['cont','spw','mag','dos','band','pchg','pchgB','pchgd']
+jg_incar=['cont','sp','spw','mag','dos','band','pchg','pchgB','pchgd']
 jg_potcar=['lda','gga']
 ### mag: CHGCAR can be read but WAVECAR
 jg_linkw=['cont','dos','band','pchg','pchgB','pchgd', 'pchgb']

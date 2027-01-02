@@ -49,7 +49,7 @@ cont_change = {'ISTART': 1, 'ICHARG':0}     # read WAVECAR
 ### 2: SP no CHGCAR, WAVECAR in previous job so start w. (0, 2)
 ### no Lorbit: presentation tool for l-decompose
 sp_out      = ['ISIF', 'IBRION', 'EDIFFG', 'POTIM']
-sp_change   = {'LCHARG': '.F.'}
+sp_change   = {'LCHARG': '.F.', 'NSW': 0}
 spw_out     = list(sp_out) 
 spw_change  = {'ISTART': 0, 'ICHARG': 2, 'LCHARG': '.TRUE.', 'LWAVE':'.TRUE.', 'NSW':0}
 
@@ -104,6 +104,7 @@ JOB_RULES = {
     "dos" : {"change": dos_change ,     "active": dos_active,   "out": dosband_out},
     "band": {"change": band_change ,    "active": band_active,  "out": dosband_out},
     "mag":  {"change": mag_change ,     "active": {},           "out": []},
+    "sp":   {"change": sp_change,       "active": {},           "out": sp_out},
     "pchg": {"change": pchg_change,     "active": pchg_active,  "out": []}, # from spw
     "pchgd": {"change": pchgb_change,   "active": pchgb_active, "out": []}, # designated band from -io IBAND
     "spw":  {"change": spw_change ,     "active": {},           "out": spw_out},
